@@ -17,6 +17,7 @@ public final class IOUtils {
     OutputStream outStream = null;
     try {
       initialStream = IOUtils.class.getClassLoader().getResourceAsStream(path);
+      // raw resource bytes (not a DB column); PostgreSQL BYTEA would use setBytes()/getBytes()
       byte[] buffer = new byte[initialStream.available()];
       initialStream.read(buffer);
 
