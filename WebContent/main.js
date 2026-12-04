@@ -118,6 +118,38 @@ selectCity.addEventListener("change", function(e){
 });
 
 
+// External event listeners replacing inline handlers (CSP compliance)
+document.addEventListener('DOMContentLoaded', function() {
+    var selectCityEl = document.getElementById('select-city');
+    if (selectCityEl) {
+        selectCityEl.addEventListener('change', function() {
+            callRESTAPI();
+        });
+    }
+
+    var reserveBtn = document.getElementById('reserve-btn');
+    if (reserveBtn) {
+        reserveBtn.addEventListener('click', function() {
+            confirmReservcation();
+        });
+    }
+
+    // Replace inline <script>showCurrentDate()</script> calls
+    var datePickers = document.querySelectorAll('[data-action="showCurrentDate"]');
+    for (var i = 0; i < datePickers.length; i++) {
+        showCurrentDateInElement(datePickers[i]);
+    }
+});
+
+function showCurrentDateInElement(elem) {
+    var dateObj = new Date();
+    var locale = "en-us";
+    var month = dateObj.toLocaleString(locale, { month: "short" }); //months from 1-12
+    var day = dateObj.getUTCDate();
+    var year = dateObj.getUTCFullYear();
+    elem.innerHTML = day + ' ' + month + ' ' + year;
+}
+
 function loadOfflineJSON(callback) {
     var chosenCity = (selectCity && selectCity.value) ? selectCity.value: '';
     var xobj = new XMLHttpRequest();

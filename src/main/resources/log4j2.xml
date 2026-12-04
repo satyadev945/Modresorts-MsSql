@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{HH:mm:ss.SSS} [%t] %-5level %logger{36} - %msg%n"/>
+        </Console>
+    </Appenders>
+    <Loggers>
+        <!-- Azure SDK loggers at WARN to prevent logging secrets and wire data -->
+        <Logger name="com.azure" level="WARN"/>
+        <Logger name="com.azure.core" level="WARN"/>
+        <Logger name="com.azure.storage" level="WARN"/>
+        <Logger name="org.apache.http.wire" level="WARN"/>
+        <Logger name="org.apache.http.headers" level="WARN"/>
+        <!-- HikariCP pool logger at INFO -->
+        <Logger name="com.zaxxer.hikari" level="INFO"/>
+        <Root level="INFO">
+            <AppenderRef ref="Console"/>
+        </Root>
+    </Loggers>
+</Configuration>

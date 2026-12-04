@@ -4,13 +4,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv='Content-Security-Policy'
+        content="default-src 'self';
+                 script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://az416426.vo.msecnd.net;
+                 style-src 'self' https://cdn.jsdelivr.net 'unsafe-inline';
+                 img-src 'self' data: https:;
+                 font-src 'self' https://fonts.gstatic.com;
+                 connect-src 'self' https://api.myapp.azurewebsites.net https://dc.services.visualstudio.com;
+                 frame-ancestors 'none';
+                 base-uri 'self';
+                 form-action 'self';
+                 upgrade-insecure-requests">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="pikaday.css">
     <link href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600" rel="stylesheet">
     <!-- <script src="lib/pickaday.js"></script> -->
     <title>MOD RESORTS (A Transformation Advisor sample application)</title>
 
-    <script>
+    <script nonce="{{nonce}}">
         function showCurrentDate() {
             var dateObj = new Date();
             var locale = "en-us";
@@ -51,7 +62,7 @@
     <main class="hero js-hero">
         <nav class="sub-nav">
             <div class="select-container">
-                <select onchange="callRESTAPI()" class="select-city js-select">
+                <select id="select-city" class="select-city js-select">
                     <option value="">Where to?</option>
                     <option value="Paris">Paris, France</option>
                     <option value="Las Vegas">Las Vegas, USA</option>
@@ -65,9 +76,7 @@
                 </svg>
             </div>
             <div class="travel-dates">
-                <div id="datepickerfrom">
-                    <script>showCurrentDate()</script>
-                </div>
+                <div id="datepickerfrom" data-action="showCurrentDate"></div>
                 <svg width="14px" height="18px" viewBox="0 0 14 18" version="1.1" xmlns="http://www.w3.org/2000/svg"
                     xmlns:xlink="http://www.w3.org/1999/xlink">
                     <g id="Symbols" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
@@ -85,9 +94,7 @@
                 </svg>
             </div>
             <div class="travel-dates">
-                <div id="datepickerto">
-                    <script>showCurrentDate()</script>
-                </div>
+                <div id="datepickerto" data-action="showCurrentDate"></div>
                 <svg width="14px" height="18px" viewBox="0 0 14 18" version="1.1" xmlns="http://www.w3.org/2000/svg"
                     xmlns:xlink="http://www.w3.org/1999/xlink">
                     <g id="Symbols" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
@@ -106,7 +113,7 @@
             </div>
             <!--button class="button--submit" onclick="callRESTAPI()" value="Submit">Find it</button-->
             <!--button class="button--submit" onclick="callRESTAPI()" value="Submit">Find it</button-->
-            <button class="button--reserve" onclick="confirmReservcation()" value="Submit">Reserve</button>
+            <button class="button--reserve" id="reserve-btn" value="Submit">Reserve</button>
             <a href="/resorts/logout">
                 <button class="button--submit" value="Submit">Logout</button>
             </a>
@@ -196,8 +203,7 @@
     <script src="main.js"></script>
 
     <script src="lib/pikaday.js"></script>
-    <script>
-
+    <script nonce="{{nonce}}">
             var pickerFrom = new Pikaday(
             {
                 field: document.getElementById('datepickerfrom'),
