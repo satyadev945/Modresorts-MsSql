@@ -1,7 +1,7 @@
 package com.acme.modres.mbean.reservation;
 
 import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.util.Date; // maps to PostgreSQL DATE (date-only)
 
 import com.acme.modres.Constants;
 
