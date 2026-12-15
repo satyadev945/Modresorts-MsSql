@@ -115,7 +115,15 @@ var fromObject;
 
 selectCity.addEventListener("change", function(e){
     container.classList.remove("is-selected");
+    callRESTAPI();
 });
+
+var reserveButton = document.getElementById("reserve-button");
+if (reserveButton != null) {
+    reserveButton.addEventListener("click", function(e){
+        confirmReservcation();
+    });
+}
 
 
 function loadOfflineJSON(callback) {
