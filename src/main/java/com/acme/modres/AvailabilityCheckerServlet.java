@@ -63,7 +63,7 @@ public class AvailabilityCheckerServlet extends HttpServlet {
         try {
           Date fromDate = new SimpleDateFormat(Constants.DATA_FORMAT).parse(reservation.getFromDate());
           Date toDate = new SimpleDateFormat(Constants.DATA_FORMAT).parse(reservation.getToDate());
-          Date selectedDate = reservationCheckerData.getSelectedDate();
+          Date selectedDate = java.sql.Date.valueOf(reservationCheckerData.getSelectedDate());
 
           if (selectedDate.after(fromDate) && selectedDate.before(toDate)) {
             isAvailible = false;
@@ -113,6 +113,7 @@ public class AvailabilityCheckerServlet extends HttpServlet {
       ZipEntry zipEntry = new ZipEntry(fileToZip.getName());
       zipOut.putNextEntry(zipEntry);
 
+      // Buffer binario compatible con columnas BYTEA de PostgreSQL
       byte[] bytes = new byte[1024];
       int length;
       while ((length = fis.read(bytes)) >= 0) {

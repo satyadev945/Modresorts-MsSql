@@ -19,7 +19,7 @@ public class DateChecker implements Runnable {
   public void run() {
     for (int i = 0; i < reservations.size(); i++) {
       Reservation reservation = reservations.get(i);
-      Date selectedDate = data.getSelectedDate();
+      Date selectedDate = java.sql.Date.valueOf(data.getSelectedDate());
 
       try {
         Date fromDate = new SimpleDateFormat(Constants.DATA_FORMAT).parse(reservation.getFromDate());
