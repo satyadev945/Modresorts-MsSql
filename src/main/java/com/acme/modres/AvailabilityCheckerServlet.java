@@ -11,6 +11,8 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 import javax.naming.InitialContext;
@@ -63,7 +65,8 @@ public class AvailabilityCheckerServlet extends HttpServlet {
         try {
           Date fromDate = new SimpleDateFormat(Constants.DATA_FORMAT).parse(reservation.getFromDate());
           Date toDate = new SimpleDateFormat(Constants.DATA_FORMAT).parse(reservation.getToDate());
-          Date selectedDate = reservationCheckerData.getSelectedDate();
+          LocalDate selectedLocal = reservationCheckerData.getSelectedDate();
+          Date selectedDate = Date.from(selectedLocal.atStartOfDay(ZoneId.systemDefault()).toInstant());
 
           if (selectedDate.after(fromDate) && selectedDate.before(toDate)) {
             isAvailible = false;
@@ -113,6 +116,7 @@ public class AvailabilityCheckerServlet extends HttpServlet {
       ZipEntry zipEntry = new ZipEntry(fileToZip.getName());
       zipOut.putNextEntry(zipEntry);
 
+      // Buffer de bytes; compatible con BYTEA de PostgreSQL (sin Types.VARBINARY)
       byte[] bytes = new byte[1024];
       int length;
       while ((length = fis.read(bytes)) >= 0) {

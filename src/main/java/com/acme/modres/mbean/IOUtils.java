@@ -17,6 +17,7 @@ public final class IOUtils {
     OutputStream outStream = null;
     try {
       initialStream = IOUtils.class.getClassLoader().getResourceAsStream(path);
+      // Buffer de bytes; compatible con BYTEA de PostgreSQL (sin Types.VARBINARY)
       byte[] buffer = new byte[initialStream.available()];
       initialStream.read(buffer);
 
