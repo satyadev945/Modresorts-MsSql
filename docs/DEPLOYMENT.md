@@ -6,8 +6,8 @@
 |------|-------|
 | Type | Java EE 7 style servlet web application (WAR, `modresorts-2.0.0.war`) |
 | Build tool | Maven (system `mvn`, no wrapper) |
-| Java | 8 |
-| Runtime | Apache Tomcat 9 (javax.servlet) on `eclipse-temurin:8-jre` |
+| Java | 25 |
+| Runtime | Apache Tomcat 9 (javax.servlet) on `eclipse-temurin:25-jre` |
 | Port | 8080 (context root `/`) |
 | Health endpoint | `GET /health` -> `{"status":"UP"}` (`HealthServlet`) |
 | External services | Redis / ElastiCache (`REDIS_HOST`, `REDIS_PORT`), Weather API (`WEATHER_API_KEY`) |
@@ -23,7 +23,7 @@
 ## 3. Repository layout
 
 ```
-Dockerfile                  Multi-stage build (Maven -> PurgeCSS -> Tomcat -> eclipse-temurin:8-jre)
+Dockerfile                  Multi-stage build (Maven -> PurgeCSS -> Tomcat -> eclipse-temurin:25-jre)
 docker-compose.yml          Local run, application only
 .dockerignore
 kubernetes/                 namespace, deployment, service, ingress

@@ -1,5 +1,5 @@
 # ---- Stage 1: build the WAR with Maven (system mvn, no wrapper) ----
-FROM maven:3.9.4-eclipse-temurin-8 AS builder
+FROM maven:3.9.11-eclipse-temurin-25 AS builder
 WORKDIR /workspace
 # Copy pom.xml first so dependency layers are cached
 COPY pom.xml .
@@ -22,10 +22,10 @@ RUN purgecss --config purgecss.config.js \
     && cp purged-css/pikaday.css WebContent/pikaday.css
 
 # ---- Stage 3: source of the Servlet container (Apache Tomcat 9, javax.servlet) ----
-FROM tomcat:9.0-jdk8-temurin AS tomcat
+FROM tomcat:9.0-jdk25-temurin AS tomcat
 
-# ---- Stage 4: runtime image (explicit base image: eclipse-temurin:8-jre) ----
-FROM eclipse-temurin:8-jre
+# ---- Stage 4: runtime image (explicit base image: eclipse-temurin:25-jre) ----
+FROM eclipse-temurin:25-jre
 
 ENV TZ=UTC \
     LANG=C.UTF-8 \
