@@ -1,67 +1,67 @@
 package com.acme.modres.mbean;
 
-import java.io.File;
-import java.io.FileOutputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 
 import com.acme.modres.mbean.reservation.ReservationList;
-import com.acme.modres.util.JsonInputStream;
+import com.google.gson.Gson;
 
 public final class IOUtils {
 
-  public static File getFileFromRelativePath(String path) {
-    File file = null;
+  public static byte[] getFileFromRelativePath(String path) {
     InputStream initialStream = null;
-    OutputStream outStream = null;
     try {
       initialStream = IOUtils.class.getClassLoader().getResourceAsStream(path);
-      byte[] buffer = new byte[initialStream.available()];
-      initialStream.read(buffer);
-
-      file = File.createTempFile(path, null);
-      outStream = new FileOutputStream(file);
-      outStream.write(buffer);
-      outStream.close();
+      if (initialStream == null) {
+        throw new FileNotFoundException("File not found: " + path);
+      }
+      ByteArrayOutputStream outBuffer = new ByteArrayOutputStream();
+      byte[] buffer = new byte[4096];
+      int bytesRead;
+      while ((bytesRead = initialStream.read(buffer)) != -1) {
+        outBuffer.write(buffer, 0, bytesRead);
+      }
+      return outBuffer.toByteArray();
     } catch (Exception e) {
       e.printStackTrace();
+      return null;
     } finally {
       if (initialStream != null) {
         try {
           initialStream.close();
         } catch (IOException e) {
         }
-      } else if (outStream != null) {
-        try {
-          outStream.close();
-        } catch (IOException e) {
-        }
       }
     }
-
-    return file;
   }
 
   public static OpMetadataList getOpListFromConfig() {
-    File file = getFileFromRelativePath("ops.json"); // fix hardcoded paths
-    try (JsonInputStream is = new JsonInputStream(file)) {
+    byte[] buffer = getFileFromRelativePath("ops.json");
+    try {
+      if (buffer == null) {
+        return null;
+      }
       OpMetadataList opList = new OpMetadataList(); // empty default
-      opList = (OpMetadataList) is.parseJsonAs(OpMetadataList.class);
+      opList = (OpMetadataList) new Gson().fromJson(new String(buffer, "UTF-8"), OpMetadataList.class);
       return opList;
-    } catch (IOException e) {
+    } catch (Exception e) {
       e.printStackTrace();
       return null;
     }
   }
 
   public static ReservationList getReservationListFromConfig() {
-    File file = getFileFromRelativePath("reservations.json"); // fix hardcoded paths
-    try (JsonInputStream is = new JsonInputStream(file)) {
+    byte[] buffer = getFileFromRelativePath("reservations.json");
+    try {
+      if (buffer == null) {
+        return null;
+      }
       ReservationList reservationList = new ReservationList(); // empty default
-      reservationList = (ReservationList) is.parseJsonAs(ReservationList.class);
+      reservationList = (ReservationList) new Gson().fromJson(new String(buffer, "UTF-8"), ReservationList.class);
       return reservationList;
-    } catch (IOException e) {
+    } catch (Exception e) {
       e.printStackTrace();
       return null;
     }

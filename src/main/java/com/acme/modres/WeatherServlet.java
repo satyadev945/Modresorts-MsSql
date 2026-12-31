@@ -39,6 +39,11 @@ import javax.naming.InitialContext;
 import javax.naming.NamingException;
 import javax.servlet.annotation.WebServlet;
 
+import software.amazon.awssdk.core.exception.SdkException;
+import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
+import software.amazon.awssdk.services.secretsmanager.model.GetSecretValueRequest;
+import software.amazon.awssdk.services.secretsmanager.model.GetSecretValueResponse;
+
 @WebServlet({ "/resorts/weather" })
 public class WeatherServlet extends HttpServlet {
   private static final long serialVersionUID = 1L;
@@ -46,10 +51,12 @@ public class WeatherServlet extends HttpServlet {
   @Inject
   private ModResortsCustomerInformation customerInfo;
 
-  // local OS environment variable key name. The key value should provide an API
-  // key that will be used to
+  // local OS environment variable key name. The key value should provide the
+  // AWS Secrets Manager secret name holding an API key that will be used to
   // get weather information from site: http://www.wunderground.com
-  private static final String WEATHER_API_KEY = "WEATHER_API_KEY";
+  private static final String WEATHER_API_KEY_SECRET = "WEATHER_API_KEY_SECRET";
+
+  private volatile SecretsManagerClient secretsClient;
 
   private static final Logger logger = Logger.getLogger(WeatherServlet.class.getName());
 
@@ -78,8 +85,30 @@ public class WeatherServlet extends HttpServlet {
     context = setInitialContextProps();
   }
 
+  private String getWeatherApiKey() {
+    String secretName = System.getenv(WEATHER_API_KEY_SECRET);
+    if (secretName == null || secretName.trim().isEmpty()) {
+      return null;
+    }
+    if (secretsClient == null) {
+      secretsClient = SecretsManagerClient.create();
+    }
+    try {
+      GetSecretValueResponse response = secretsClient.getSecretValue(
+          GetSecretValueRequest.builder().secretId(secretName).build());
+      return response.secretString();
+    } catch (SdkException e) {
+      logger.log(Level.FINE, "Unable to read weather API key from AWS Secrets Manager: " + e.getMessage());
+      return null;
+    }
+  }
+
   @Override
   public void destroy() {
+    if (secretsClient != null) {
+      secretsClient.close();
+      secretsClient = null;
+    }
     if (mbean != null) {
       try {
         server.unregisterMBean(weatherON);
@@ -106,7 +135,7 @@ public class WeatherServlet extends HttpServlet {
     String city = request.getParameter("selectedCity");
     logger.log(Level.FINE, "requested city is " + city);
 
-    String weatherAPIKey = System.getenv(WEATHER_API_KEY);
+    String weatherAPIKey = getWeatherApiKey();
     String mockedKey = mockKey(weatherAPIKey);
     logger.log(Level.FINE, "weatherAPIKey is " + mockedKey);
 

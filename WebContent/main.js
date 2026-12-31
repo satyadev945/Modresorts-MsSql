@@ -117,6 +117,8 @@ selectCity.addEventListener("change", function(e){
     container.classList.remove("is-selected");
 });
 
+selectCity.addEventListener("change", callRESTAPI);
+
 
 function loadOfflineJSON(callback) {
     var chosenCity = (selectCity && selectCity.value) ? selectCity.value: '';
@@ -344,3 +346,55 @@ function callAvailabilityChecker(dateObj, elem) {
     request.send();
 }
 window.callAvailabilityChecker = callAvailabilityChecker;
+
+// Inline scripts and event handlers were moved here from index.html for CSP compliance.
+function showCurrentDate(elemId) {
+    var dateObj = new Date();
+    var locale = "en-us";
+    var month = dateObj.toLocaleString(locale, { month: "short" }); //months from 1-12
+    var day = dateObj.getUTCDate();
+    var year = dateObj.getUTCFullYear();
+    var elem = document.getElementById(elemId);
+    if (elem) {
+        elem.innerHTML = day + ' ' + month + ' ' + year;
+    }
+}
+
+function displayDate(dateObj, elem) {
+    var locale = "en-us";
+    var month = dateObj.toLocaleString(locale, { month: "short" }); //months from 1-12
+    var day = dateObj.getUTCDate();
+    var year = dateObj.getUTCFullYear();
+    elem.innerHTML = day + ' ' + month + ' ' + year;
+}
+
+showCurrentDate('datepickerfrom');
+showCurrentDate('datepickerto');
+
+var reserveButton = document.querySelector('.button--reserve');
+if (reserveButton) {
+    reserveButton.addEventListener('click', confirmReservcation);
+}
+
+var pickerFrom = new Pikaday(
+{
+    field: document.getElementById('datepickerfrom'),
+    firstDay: 1,
+    minDate: new Date(),
+    maxDate: new Date(2020, 12, 31),
+    yearRange: [2000, 2020],
+    onSelect: function checkAvailability(selectedDate) {
+            callAvailabilityChecker(selectedDate, document.getElementById('datepickerfrom'));
+        }
+});
+var pickerTo = new Pikaday(
+{
+    field: document.getElementById('datepickerto'),
+    firstDay: 1,
+    minDate: new Date(),
+    maxDate: new Date(2020, 12, 31),
+    yearRange: [2000, 2020],
+    onSelect: function checkAvailability(selectedDate) {
+            callAvailabilityChecker(selectedDate, document.getElementById('datepickerto'));
+        }
+});
